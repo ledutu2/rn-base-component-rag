@@ -141,8 +141,16 @@ Answer:`);
 
   private async checkModelAvailability(): Promise<void> {
     try {
-      // List available models
-      const models = await this.ollama.list();
+      // Add timeout for model operations
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        setTimeout(() => {
+          reject(new Error('Model availability check timed out after 2 minutes'));
+        }, 2 * 60 * 1000); // 2 minutes timeout
+      });
+
+      // List available models with timeout
+      const modelsPromise = this.ollama.list();
+      const models = await Promise.race([modelsPromise, timeoutPromise]);
       const availableModels = models.models.map(m => m.name);
       
       logger.debug(`Available models: ${availableModels.join(', ')}`);
@@ -156,8 +164,9 @@ Answer:`);
         logger.warn(`Model ${modelConfig.model} not found. Available models: ${availableModels.join(', ')}`);
         logger.info(`Attempting to pull model: ${modelConfig.model}`);
         
-        // Try to pull the model
-        await this.ollama.pull({ model: modelConfig.model });
+        // Try to pull the model with timeout
+        const pullPromise = this.ollama.pull({ model: modelConfig.model });
+        await Promise.race([pullPromise, timeoutPromise]);
         logger.info(`Successfully pulled model: ${modelConfig.model}`);
       }
     } catch (error) {

@@ -5,6 +5,7 @@ A complete **Retrieval-Augmented Generation (RAG)** system built with TypeScript
 ## 🚀 Features
 
 - **Interactive Chat Interface**: Modern web UI with real-time streaming responses
+- **MCP Server**: Model Context Protocol server for AI assistant integration
 - **Server-Sent Events (SSE)**: Live streaming of AI responses for better UX
 - **Local RAG Pipeline**: Complete RAG implementation using LangChain.js
 - **Vector Search**: LanceDB for efficient similarity search
@@ -20,7 +21,7 @@ A complete **Retrieval-Augmented Generation (RAG)** system built with TypeScript
 
 ## 📋 Prerequisites
 
-- **Node.js** >= 18.0.0
+- **Node.js** >= 20.0.0
 - **Ollama** installed and running locally
 - **Llama3 model** pulled in Ollama
 
@@ -107,6 +108,96 @@ Access the interactive chat interface at **http://localhost:3000**
 3. Watch the AI respond in real-time with streaming text
 4. View the context documents used to generate the response
 5. Continue the conversation with follow-up questions
+
+## 🤖 MCP Server (AI Assistant Integration)
+
+The system includes a **Model Context Protocol (MCP)** server that allows AI assistants like Claude or Cursor to directly access your React Native documentation.
+
+### Starting the MCP Server
+
+**Development mode (with TypeScript compilation):**
+```bash
+npm run mcp
+```
+
+**Production mode (using compiled JavaScript):**
+```bash
+npm run build  # First build the project
+npm run mcp:prod
+```
+
+### Configuration for AI Assistants
+
+Add this to your MCP client configuration (e.g., Cursor settings):
+
+**For Development:**
+```json
+{
+  "mcpServers": {
+    "rn-base-component": {
+      "command": "npm",
+      "args": ["run", "mcp"],
+      "cwd": "/path/to/rn-base-component-rag"
+    }
+  }
+}
+```
+
+**For Production (recommended):**
+```json
+{
+  "mcpServers": {
+    "rn-base-component": {
+      "command": "npm",
+      "args": ["run", "mcp:prod"],
+      "cwd": "/path/to/rn-base-component-rag"
+    }
+  }
+}
+```
+
+### Available MCP Tools
+
+- **`retrieve_context`**: Search documentation with natural language queries
+  ```typescript
+  await callTool('retrieve_context', {
+    question: 'How to customize Button styling and handle press events?',
+    limit: 5
+  });
+  ```
+
+- **`search_by_metadata`**: Filter documentation by component name or metadata
+  ```typescript
+  await callTool('search_by_metadata', {
+    filters: { component: 'Button' },
+    limit: 10
+  });
+  ```
+
+- **`get_stats`**: Get system statistics and configuration
+  ```typescript
+  await callTool('get_stats', {});
+  ```
+
+### Available MCP Resources
+
+- **`rn-component://<ComponentName>`**: Access complete documentation for specific components
+- **`rn-components://overview`**: Get an overview of all available components
+
+```typescript
+// Access complete Button documentation
+const buttonDocs = await readResource('rn-component://Button');
+
+// Get system overview
+const overview = await readResource('rn-components://overview');
+```
+
+### Benefits of MCP Integration
+
+- **Direct AI Access**: AI assistants can query your documentation without manual copy-pasting
+- **Context-Aware Responses**: AI gets relevant, up-to-date information about your components
+- **Standardized Interface**: Uses MCP protocol for consistent integration across different AI tools
+- **Real-time Updates**: Always accesses the latest indexed documentation
 
 ## 📚 API Endpoints
 

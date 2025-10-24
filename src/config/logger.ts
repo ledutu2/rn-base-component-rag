@@ -15,8 +15,12 @@ const logger = winston.createLogger({
   ],
 });
 
-// If we're not in production, log to the console with a simple format
-if (serverConfig.nodeEnv !== 'production') {
+// Only add console logging if not running as MCP server
+// MCP servers must only output JSON to stdout for protocol compliance
+const isMCPServer = process.argv.some(arg => arg.includes('mcp/server.js')) || 
+                   process.env.MCP_SERVER === 'true';
+
+if (serverConfig.nodeEnv !== 'production' && !isMCPServer) {
   logger.add(new winston.transports.Console({
     format: winston.format.combine(
       winston.format.colorize(),

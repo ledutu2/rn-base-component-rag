@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "rn-base-component": {
+      "command": "npm",
+      "args": ["run", "mcp:prod"],
+      "cwd": "/Users/tungle/saigontechnology/rn-base-component-rag"
+    }
+  }
+}

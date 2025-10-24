@@ -40,7 +40,7 @@ export class VectorStore {
     }
 
     try {
-      logger.info(`Initializing LanceDB at ${modelConfig.lanceDbPath}`);
+      logger.info(`Initializing LanceDB at ${modelConfig.lanceDbPath} (resolved path)`);
 
       // Ensure directory exists
       await this.ensureDirectory(modelConfig.lanceDbPath);
@@ -54,6 +54,7 @@ export class VectorStore {
       if (tableNames.includes(this.tableName)) {
         logger.info(`Loading existing table: ${this.tableName}`);
         this.table = await this.connection.openTable(this.tableName);
+        logger.info(`Table loaded successfully: ${this.table ? 'Yes' : 'No'}`);
       } else {
         logger.info(
           `Table ${this.tableName} does not exist. It will be created when documents are added.`
@@ -84,15 +85,15 @@ export class VectorStore {
       logger.info(`Adding ${documents.length} documents to vector store`);
       const startTime = Date.now();
 
-      // Prepare vector documents with flat structure to avoid Arrow IPC issues
+      // Prepare vector documents with consistent schema to avoid Arrow IPC issues
       const vectorDocs: VectorDocument[] = documents.map((doc, index) => ({
         id: this.generateDocumentId(doc),
-        content: doc.pageContent,
-        source: doc.metadata.source || '',
-        title: doc.metadata.title || '',
-        component: doc.metadata.component || '',
-        chunkIndex: doc.chunkIndex,
-        totalChunks: doc.totalChunks,
+        content: String(doc.pageContent || ''),
+        source: String(doc.metadata.source || ''),
+        title: String(doc.metadata.title || ''),
+        component: String(doc.metadata.component || ''),
+        chunkIndex: Number(doc.chunkIndex || 0),
+        totalChunks: Number(doc.totalChunks || 1),
         vector: embeddings[index],
       }));
 
@@ -210,7 +211,15 @@ export class VectorStore {
   }
 
   isReady(): boolean {
-    return this.isInitialized && this.table !== null;
+    const ready = this.isInitialized && this.table !== null;
+    if (!ready) {
+      logger.info('VectorStore not ready:', {
+        isInitialized: this.isInitialized,
+        hasTable: this.table !== null,
+        tableType: typeof this.table
+      });
+    }
+    return ready;
   }
 
 

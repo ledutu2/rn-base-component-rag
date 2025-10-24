@@ -14,8 +14,10 @@ export class DocumentLoader {
   private docsPath: string;
   private textSplitter: RecursiveCharacterTextSplitter;
 
-  constructor(docsPath: string = './docs') {
-    this.docsPath = docsPath;
+  constructor(docsPath?: string) {
+    // Use absolute path to ensure it works regardless of working directory
+    const PROJECT_ROOT = process.env.PROJECT_ROOT || '/Users/tungle/saigontechnology/rn-base-component-rag';
+    this.docsPath = docsPath || path.join(PROJECT_ROOT, 'docs');
     this.textSplitter = new RecursiveCharacterTextSplitter({
       chunkSize: modelConfig.chunkSize,
       chunkOverlap: modelConfig.chunkOverlap,
@@ -25,7 +27,7 @@ export class DocumentLoader {
 
   async loadDocuments(): Promise<Document[]> {
     try {
-      logger.info(`Loading documents from ${this.docsPath}`);
+      logger.info(`Loading documents from ${this.docsPath} (resolved path)`);
       const startTime = Date.now();
 
       const files = await this.getMarkdownFiles();

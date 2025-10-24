@@ -100,11 +100,11 @@ class RAGServer {
     this.app.use('/api/status', createStatusRouter(this.ragPipeline));
 
     // Swagger documentation
-    this.app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs, {
+    this.app.use('/api-docs', swaggerUi.serve as any, swaggerUi.setup(specs, {
       explorer: true,
       customCss: '.swagger-ui .topbar { display: none }',
       customSiteTitle: 'RN Components RAG API',
-    }));
+    }) as any);
 
     // Catch-all route for SPA (serve index.html for non-API routes)
     this.app.get('*', (req, res) => {

@@ -22,13 +22,22 @@ export class Embedder extends Embeddings {
       );
       const startTime = Date.now();
 
-      this.pipeline = await pipeline(
+      // Add timeout to prevent hanging
+      const initPromise = pipeline(
         'feature-extraction',
         modelConfig.embeddingModel,
         {
           quantized: false,
         }
       );
+
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        setTimeout(() => {
+          reject(new Error('Embedding model initialization timed out after 5 minutes'));
+        }, 5 * 60 * 1000); // 5 minutes timeout
+      });
+
+      this.pipeline = await Promise.race([initPromise, timeoutPromise]);
 
       const initTime = Date.now() - startTime;
       logger.info(`Embedding model initialized in ${initTime}ms`);

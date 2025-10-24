@@ -1,0 +1,21 @@
+# MCP Server Configuration for React Native Base Components
+
+This project includes an MCP server for React Native base component documentation.
+
+## MCP Server Setup
+
+The MCP server is configured in `mcp-config.json` and provides access to React Native component documentation through RAG (Retrieval Augmented Generation).
+
+### Available Tools:
+1. `retrieve_context` - Search for relevant documentation
+2. `search_by_metadata` - Filter by component metadata  
+3. `get_stats` - Get system statistics
+
+### Available Resources:
+- Individual component documentation: `rn-component://ComponentName`
+- Overview: `rn-components://overview`
+
+### Server Status:
+- Running on: `npm run mcp:prod`
+- Documents indexed: 239 chunks from 14 markdown files
+- RAG pipeline: LangChain + LanceDB + Transformers

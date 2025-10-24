@@ -1,9 +1,3 @@
-Tất nhiên rồi, Tungle 👌
-Dưới đây là phiên bản tiếng Anh của prompt, viết theo chuẩn Markdown, có thể copy dán trực tiếp vào Cursor, Claude, hoặc bất kỳ LLM IDE nào:
-
-⸻
-
-
 ## 🧠 Role & Goal
 
 You are a **senior AI engineer** with extensive experience building **Retrieval-Augmented Generation (RAG)** systems.  
@@ -26,6 +20,8 @@ The system should be able to index, embed, retrieve, and generate answers from t
 - **API Endpoints:**
   - `POST /api/retrieve` → retrieve relevant document chunks
   - `POST /api/generate` → retrieve + generate final answer
+- **Optional:** MCP server for direct integration with Cursor or Claude
+
 
 ---
 
@@ -33,21 +29,28 @@ The system should be able to index, embed, retrieve, and generate answers from t
 
 - Modular project structure:
 
-src/
-├── index.ts
-├── api/
-│   ├── retrieve.ts
-│   ├── generate.ts
-├── rag/
-│   ├── pipeline.ts
-│   ├── embedder.ts
-│   ├── retriever.ts
-│   ├── loader.ts
-└── config/
-├── modelConfig.ts
-└── swagger.ts
+rn-ui-rag/
+├── src/
+│   ├── mcp/
+│   │   └── mcp-server.ts           # MCP Server entrypoint (Cursor/Claude connect vào)
+│   ├── rag/
+│   │   ├── pipeline.ts             # RAG pipeline (embedding + retrieval)
+│   │   ├── embedder.ts
+│   │   ├── retriever.ts
+│   │   └── loader.ts
+│   ├── api/                        # (optional, if you want to add REST API)
+│   │   ├── server.ts
+│   │   └── routes/
+│   │       ├── retrieve.ts
+│   │       └── generate.ts
+│   └── config/
+│       └── env.ts
+├── package.json
+├── tsconfig.json
+└── README.md
 
 - The system must allow **dynamic model switching** via environment variables or config file:
+
 ```ts
 export const MODEL = process.env.MODEL || "llama3";
 export const EMBEDDING_MODEL = process.env.EMBEDDING_MODEL || "Xenova/bge-base-en-v1.5";
@@ -91,11 +94,11 @@ npx tsx src/index.ts
 🎯 Objective
 
 Deliver clean, production-grade TypeScript code for a modular RAG system with:
-	•	Local model (Llama3)
-	•	Local embedding (@xenova/transformers)
-	•	LanceDB vector store
-	•	Two REST APIs (retrieval + generation)
-	•	Swagger documentation
-	•	Dynamic configuration for both models
+- Local model (Llama3)
+- Local embedding (@xenova/transformers)
+- LanceDB vector store
+- Two REST APIs (retrieval + generation)
+- Swagger documentation
+- Dynamic configuration for both models
+- Ready-to-integrate MCP server for external AI tools
 
----

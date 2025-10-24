@@ -231,12 +231,24 @@ export class RAGPipeline {
   }
 
   isReady(): boolean {
-    return (
+    const ready = (
       this.isInitialized &&
       this.embedder.isReady() &&
       this.vectorStore.isReady() &&
       this.generator.isReady()
     );
+    
+    // Debug logging when not ready
+    if (!ready) {
+      logger.info('RAG Pipeline not ready:', {
+        pipelineInitialized: this.isInitialized,
+        embedderReady: this.embedder.isReady(),
+        vectorStoreReady: this.vectorStore.isReady(),
+        generatorReady: this.generator.isReady()
+      });
+    }
+    
+    return ready;
   }
 
   async close(): Promise<void> {

@@ -1,6 +1,12 @@
 import dotenv from 'dotenv';
+import path from 'path';
 
 dotenv.config();
+
+// Get the project root directory - use environment variable or fallback to hardcoded path
+const PROJECT_ROOT =
+  process.env.PROJECT_ROOT ||
+  '/Users/tungle/saigontechnology/rn-base-component-rag';
 
 export interface ModelConfig {
   model: string;
@@ -27,7 +33,8 @@ export const modelConfig: ModelConfig = {
   topKResults: parseInt(process.env.TOP_K_RESULTS || '5'),
   chunkSize: parseInt(process.env.CHUNK_SIZE || '1000'),
   chunkOverlap: parseInt(process.env.CHUNK_OVERLAP || '200'),
-  lanceDbPath: process.env.LANCEDB_PATH || './data/lancedb',
+  lanceDbPath:
+    process.env.LANCEDB_PATH || path.join(PROJECT_ROOT, 'data/lancedb'),
 };
 
 export const serverConfig: ServerConfig = {
@@ -39,16 +46,26 @@ export const serverConfig: ServerConfig = {
 // Validate configuration
 export function validateConfig(): void {
   const requiredEnvVars = ['MODEL', 'EMBEDDING_MODEL'];
-  const missing = requiredEnvVars.filter(envVar => !process.env[envVar] && !getDefaultValue(envVar));
-  
+  const missing = requiredEnvVars.filter(
+    (envVar) => !process.env[envVar] && !getDefaultValue(envVar)
+  );
+
   if (missing.length > 0) {
-    console.warn(`Warning: Missing environment variables: ${missing.join(', ')}. Using default values.`);
+    // Only log to console if not running as MCP server
+    const isMCPServer = process.env.MCP_SERVER === 'true';
+    if (!isMCPServer) {
+      console.warn(
+        `Warning: Missing environment variables: ${missing.join(
+          ', '
+        )}. Using default values.`
+      );
+    }
   }
-  
+
   if (modelConfig.vectorDimension <= 0) {
     throw new Error('VECTOR_DIMENSION must be a positive integer');
   }
-  
+
   if (modelConfig.topKResults <= 0) {
     throw new Error('TOP_K_RESULTS must be a positive integer');
   }
