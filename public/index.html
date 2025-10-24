@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>React Native Components RAG Chat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              inter: ['Inter', 'sans-serif'],
+            },
+            colors: {
+              primary: {
+                50: '#eff6ff',
+                500: '#3b82f6',
+                600: '#2563eb',
+                700: '#1d4ed8',
+              },
+              gray: {
+                50: '#f9fafb',
+                100: '#f3f4f6',
+                200: '#e5e7eb',
+                300: '#d1d5db',
+                400: '#9ca3af',
+                500: '#6b7280',
+                600: '#4b5563',
+                700: '#374151',
+                800: '#1f2937',
+                900: '#111827',
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"
+    />
+    <style>
+      /* Custom styles for markdown content */
+      .markdown-content {
+        line-height: 1.6;
+      }
+      .markdown-content h1 {
+        @apply text-2xl font-bold mb-4 text-gray-900 dark:text-gray-100;
+      }
+      .markdown-content h2 {
+        @apply text-xl font-semibold mb-3 text-gray-800 dark:text-gray-200;
+      }
+      .markdown-content h3 {
+        @apply text-lg font-medium mb-2 text-gray-700 dark:text-gray-300;
+      }
+      .markdown-content p {
+        @apply mb-3 text-gray-700 dark:text-gray-300;
+      }
+      .markdown-content ul {
+        @apply list-disc list-inside mb-3 space-y-1;
+      }
+      .markdown-content ol {
+        @apply list-decimal list-inside mb-3 space-y-1;
+      }
+      .markdown-content li {
+        @apply text-gray-700 dark:text-gray-300;
+      }
+      .markdown-content code {
+        @apply bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded text-sm font-mono text-gray-800 dark:text-gray-200;
+      }
+      .markdown-content pre {
+        @apply bg-gray-900 rounded-lg p-4 mb-4 overflow-x-auto shadow-lg border border-gray-700;
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      }
+      .markdown-content pre code {
+        @apply bg-transparent p-0 text-gray-100;
+        font-family: 'JetBrains Mono', 'Fira Code', 'Monaco', 'Consolas',
+          monospace;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      .markdown-content blockquote {
+        @apply border-l-4 border-primary-500 pl-4 italic text-gray-600 dark:text-gray-400 mb-3;
+      }
+      .markdown-content table {
+        @apply w-full border-collapse border border-gray-300 dark:border-gray-600 mb-4;
+      }
+      .markdown-content th {
+        @apply border border-gray-300 dark:border-gray-600 px-3 py-2 bg-gray-100 dark:bg-gray-800 font-semibold;
+      }
+      .markdown-content td {
+        @apply border border-gray-300 dark:border-gray-600 px-3 py-2;
+      }
+      .markdown-content a {
+        @apply text-primary-600 hover:text-primary-700 underline;
+      }
+      .markdown-content strong {
+        @apply font-semibold;
+      }
+      .markdown-content em {
+        @apply italic;
+      }
+
+      /* Enhanced syntax highlighting for code blocks */
+      .markdown-content pre code .hljs-keyword {
+        color: #c792ea !important;
+      }
+      .markdown-content pre code .hljs-string {
+        color: #c3e88d !important;
+      }
+      .markdown-content pre code .hljs-number {
+        color: #f78c6c !important;
+      }
+      .markdown-content pre code .hljs-comment {
+        color: #546e7a !important;
+        font-style: italic;
+      }
+      .markdown-content pre code .hljs-function {
+        color: #82aaff !important;
+      }
+      .markdown-content pre code .hljs-variable {
+        color: #eeffff !important;
+      }
+      .markdown-content pre code .hljs-type {
+        color: #ffcb6b !important;
+      }
+      .markdown-content pre code .hljs-title {
+        color: #82aaff !important;
+        font-weight: 600;
+      }
+      .markdown-content pre code .hljs-attr {
+        color: #c792ea !important;
+      }
+      .markdown-content pre code .hljs-built_in {
+        color: #ffcb6b !important;
+      }
+      .markdown-content pre code .hljs-literal {
+        color: #ff5370 !important;
+      }
+      .markdown-content pre code .hljs-punctuation {
+        color: #89ddff !important;
+      }
+      .markdown-content pre code .hljs-operator {
+        color: #89ddff !important;
+      }
+
+      /* Copy button for code blocks */
+      .markdown-content pre {
+        position: relative;
+      }
+      .markdown-content pre:hover .copy-button {
+        opacity: 1;
+      }
+      .copy-button {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #e2e8f0;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        cursor: pointer;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+        backdrop-filter: blur(4px);
+      }
+      .copy-button:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 font-inter">
+    <div class="min-h-screen flex flex-col">
+      <!-- Header -->
+      <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex justify-between items-center h-16">
+            <h1 class="flex items-center space-x-3">
+              <span class="text-2xl">⚛️</span>
+              <span class="text-xl font-semibold text-gray-900"
+                >RN Components RAG Chat</span
+              >
+            </h1>
+            <div class="flex items-center space-x-3">
+              <button
+                id="clearChat"
+                class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors"
+              >
+                <span class="mr-2">🗑️</span>
+                Clear Chat
+              </button>
+              <button
+                id="toggleContext"
+                class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors"
+              >
+                <span class="mr-2">📄</span>
+                <span id="contextToggleText">Show Context</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 flex">
+        <!-- Chat Container -->
+        <div class="flex-1 flex flex-col max-w-4xl mx-auto w-full">
+          <!-- Messages Area -->
+          <div
+            id="messagesContainer"
+            class="flex-1 overflow-y-auto p-4 space-y-4"
+          >
+            <div
+              class="bg-white rounded-lg shadow-sm border border-gray-200 p-6"
+            >
+              <div class="text-center">
+                <h2 class="text-2xl font-bold text-gray-900 mb-4">
+                  👋 Welcome to RN Components RAG Chat!
+                </h2>
+                <p class="text-gray-600 mb-6">
+                  Ask me anything about React Native components. I have
+                  knowledge about:
+                </p>
+                <div class="flex flex-wrap justify-center gap-2 mb-6">
+                  <span
+                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-800"
+                    >Button</span
+                  >
+                  <span
+                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-800"
+                    >TextInput</span
+                  >
+                  <span
+                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-800"
+                    >Card</span
+                  >
+                  <span
+                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-800"
+                    >Icon</span
+                  >
+                  <span
+                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-800"
+                    >Checkbox</span
+                  >
+                  <span
+                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-800"
+                    >RadioButton</span
+                  >
+                  <span
+                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-800"
+                    >Slider</span
+                  >
+                  <span
+                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-800"
+                    >Progress</span
+                  >
+                  <span
+                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-800"
+                    >Accordion</span
+                  >
+                  <span
+                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-800"
+                    >Typography</span
+                  >
+                  <span
+                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-800"
+                    >Text</span
+                  >
+                  <span
+                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-800"
+                    >CodeInput</span
+                  >
+                  <span
+                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-800"
+                    >CountDown</span
+                  >
+                </div>
+                <div class="text-left">
+                  <h3 class="text-lg font-medium text-gray-900 mb-3">
+                    Try asking:
+                  </h3>
+                  <div class="space-y-2">
+                    <div
+                      class="example-question cursor-pointer p-3 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors"
+                      data-question="How do I customize Button styling?"
+                    >
+                      "How do I customize Button styling?"
+                    </div>
+                    <div
+                      class="example-question cursor-pointer p-3 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors"
+                      data-question="What props does TextInput accept?"
+                    >
+                      "What props does TextInput accept?"
+                    </div>
+                    <div
+                      class="example-question cursor-pointer p-3 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors"
+                      data-question="How to implement form validation with Checkbox?"
+                    >
+                      "How to implement form validation with Checkbox?"
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Input Area -->
+          <div class="border-t border-gray-200 bg-white p-4">
+            <div class="flex items-end space-x-3">
+              <div class="flex-1">
+                <textarea
+                  id="messageInput"
+                  placeholder="Ask about React Native components..."
+                  rows="1"
+                  maxlength="1000"
+                  class="block w-full resize-none border border-gray-300 rounded-lg px-3 py-2 text-sm placeholder-gray-500 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                ></textarea>
+              </div>
+              <button
+                id="sendButton"
+                disabled
+                class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-primary-600 text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+              >
+                <span class="text-lg">➤</span>
+              </button>
+            </div>
+            <div
+              class="flex items-center justify-between mt-3 text-sm text-gray-500"
+            >
+              <div class="flex items-center space-x-4">
+                <label class="flex items-center">
+                  <input
+                    type="checkbox"
+                    id="streamMode"
+                    checked
+                    class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                  />
+                  <span class="ml-2">Stream responses</span>
+                </label>
+                <label class="flex items-center space-x-2">
+                  <span>Context docs:</span>
+                  <select
+                    id="topKSelect"
+                    class="border border-gray-300 rounded px-2 py-1 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                  >
+                    <option value="3">3</option>
+                    <option value="5" selected>5</option>
+                    <option value="7">7</option>
+                    <option value="10">10</option>
+                  </select>
+                </label>
+                <div class="flex items-center space-x-2 text-xs">
+                  <span
+                    class="inline-flex items-center px-2 py-1 rounded-full bg-blue-100 text-blue-800 font-medium"
+                  >
+                    📝 Markdown
+                  </span>
+                  <span
+                    class="inline-flex items-center px-2 py-1 rounded-full bg-purple-100 text-purple-800 font-medium"
+                  >
+                    ⚡ TypeScript
+                  </span>
+                </div>
+              </div>
+              <div class="text-xs"><span id="charCount">0</span>/1000</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Context Sidebar -->
+        <div
+          id="contextSidebar"
+          class="hidden fixed inset-y-0 right-0 w-96 bg-white shadow-xl border-l border-gray-200 z-50 transform translate-x-full transition-transform duration-300 ease-in-out"
+        >
+          <div
+            class="flex items-center justify-between p-4 border-b border-gray-200"
+          >
+            <h3 class="text-lg font-medium text-gray-900 flex items-center">
+              <span class="mr-2">📄</span>
+              Retrieved Context
+            </h3>
+            <button
+              id="closeContext"
+              class="text-gray-400 hover:text-gray-600 text-2xl leading-none"
+            >
+              ×
+            </button>
+          </div>
+          <div id="contextContent" class="p-4 overflow-y-auto h-full">
+            <div class="text-center text-gray-500 py-8">
+              <p>Context documents will appear here when you ask a question.</p>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Status Bar -->
+      <div id="statusBar" class="bg-white border-t border-gray-200 px-4 py-2">
+        <div class="flex items-center justify-between text-sm">
+          <span id="statusText" class="text-gray-600">Ready</span>
+          <div class="flex items-center space-x-2">
+            <div id="connectionStatus" class="flex items-center text-green-600">
+              <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+              Connected
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div
+      id="loadingOverlay"
+      class="hidden fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50"
+    >
+      <div class="bg-white rounded-lg p-6 max-w-sm mx-4 text-center">
+        <div
+          class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600 mx-auto mb-4"
+        ></div>
+        <p class="text-gray-700">Initializing RAG system...</p>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/jsx.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.5/purify.min.js"></script>
+    <script>
+      // Global copy to clipboard function
+      function copyToClipboard(text) {
+        const decodedText = text
+          .replace(/&lt;/g, '<')
+          .replace(/&gt;/g, '>')
+          .replace(/&amp;/g, '&')
+          .replace(/&#x27;/g, "'")
+          .replace(/&quot;/g, '"');
+
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard
+            .writeText(decodedText)
+            .then(() => {
+              showCopyFeedback(event.target);
+            })
+            .catch((err) => {
+              console.error('Failed to copy: ', err);
+              fallbackCopyTextToClipboard(decodedText, event.target);
+            });
+        } else {
+          fallbackCopyTextToClipboard(decodedText, event.target);
+        }
+      }
+
+      function fallbackCopyTextToClipboard(text, button) {
+        const textArea = document.createElement('textarea');
+        textArea.value = text;
+        textArea.style.top = '0';
+        textArea.style.left = '0';
+        textArea.style.position = 'fixed';
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+
+        try {
+          document.execCommand('copy');
+          showCopyFeedback(button);
+        } catch (err) {
+          console.error('Fallback: Oops, unable to copy', err);
+        }
+
+        document.body.removeChild(textArea);
+      }
+
+      function showCopyFeedback(button) {
+        const originalText = button.textContent;
+        button.textContent = '✅ Copied!';
+        button.style.background = 'rgba(34, 197, 94, 0.2)';
+        button.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+
+        setTimeout(() => {
+          button.textContent = originalText;
+          button.style.background = 'rgba(255, 255, 255, 0.1)';
+          button.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+        }, 2000);
+      }
+    </script>
+    <script src="app.js"></script>
+  </body>
+</html>
